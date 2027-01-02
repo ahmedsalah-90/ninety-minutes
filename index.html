@@ -517,13 +517,12 @@ body{
   <div class="sign-in">
     <div class="mark big"><span class="m90">٩٠</span><span class="mword">دقيقة</span></div>
     <h1>اعمل حسابك وادخل الملعب</h1>
-    <p class="sub">الاسم والإيميل بس هيتحفظوا على الموبايل ده عشان تظهر في الماتشات والجدول.</p>
+    <p class="sub">الاسم بس هو المطلوب، والإيميل اختياري. البيانات بتتحفظ على الموبايل ده عشان تظهر في الماتشات والجدول.</p>
     <div class="sign-card">
       <label class="fld"><span>الاسم</span><input id="su-name" maxlength="16" autocomplete="off" placeholder="اسمك إيه؟"></label>
-      <label class="fld"><span>الإيميل</span><input id="su-email" type="email" inputmode="email" autocomplete="off" placeholder="name@mail.com" style="direction:ltr;text-align:right;"></label>
-      <label class="fld"><span>كلمة السر</span><input id="su-pass" type="password" autocomplete="off" placeholder="••••"></label>
-      <p class="fine">كلمة السر مش بتتخزن ومش بتتبعت لأي مكان — دي شاشة شكل بس. مفيش تسجيل حقيقي ولا سيرفر في النسخة التجريبية.</p>
-      <p class="err" id="su-err">كمّل البيانات الأول</p>
+      <label class="fld"><span>الإيميل (اختياري)</span><input id="su-email" type="email" inputmode="email" autocomplete="off" placeholder="name@mail.com" style="direction:ltr;text-align:right;"></label>
+      <p class="fine">ده حساب تجريبي محلي: الاسم (والإيميل لو كتبته) بيتحفظوا على الموبايل ده بس. مفيش سيرفر، ومفيش تسجيل دخول حقيقي، ومفيش كلمة سر.</p>
+      <p class="err" id="su-err">اكتب اسمك الأول</p>
       <button class="btn" id="su-go">يلا ندخل</button>
     </div>
   </div>
@@ -739,12 +738,10 @@ function openSignup(){
 function submitSignup(){
   var name = ($("su-name").value || "").trim();
   var mail = ($("su-email").value || "").trim();
-  var pass = $("su-pass").value || "";
   var err = $("su-err");
   var msg = "";
   if (name.length < 2) msg = "اكتب اسمك (حرفين على الأقل)";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) msg = "الإيميل مش مظبوط";
-  else if (pass.length < 4) msg = "كلمة السر ٤ حروف على الأقل";
+  else if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) msg = "الإيميل مش مظبوط";
 
   if (msg){
     err.textContent = msg;
@@ -757,7 +754,6 @@ function submitSignup(){
   st.user = { name: name, email: mail };
   saveStore(st);
 
-  $("su-pass").value = "";
   $("n1").value = name;
   if (!$("n2").value.trim()) $("n2").value = "لاعب ٢";
   showView("home");
@@ -987,7 +983,7 @@ function streakDays(){
 function renderMe(){
   var st = loadStore(), duels = st.duels, u = st.user || { name: "لاعب", email: "—" };
   $("me-name").textContent = u.name;
-  $("me-email").textContent = u.email;
+  $("me-email").textContent = u.email || "—";
 
   var days = {}, best = 0;
   duels.forEach(function(d){
@@ -1284,7 +1280,8 @@ function closeTerms(){ showView(termsFrom); }
 
 /* ---------------- wiring ---------------- */
 $("su-go").addEventListener("click", submitSignup);
-$("su-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") submitSignup(); });
+$("su-name").addEventListener("keydown", function(e){ if (e.key === "Enter") submitSignup(); });
+$("su-email").addEventListener("keydown", function(e){ if (e.key === "Enter") submitSignup(); });
 var lvb = document.querySelectorAll("#lvl button");
 for (var li = 0; li < lvb.length; li++){
   lvb[li].addEventListener("click", function(){
